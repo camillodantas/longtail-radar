@@ -117,3 +117,6 @@ fallback under rate limits, plan/source exposed in response headers.
 
 ## Command center (v8)
 Action queue, holdings stress test, universal CoinGecko search, API surface monitor — fifteen CoinGecko surfaces in one product.
+
+## v9 — Future desk
+Concentration HHI, weighted alpha vs SOL (7d), liquidity runway at 2% of daily volume, copyable attributed brief, and reference architecture for CoinGecko integrators. Market read: DexScreener/Birdeye own raw DEX tables, CoinGecko owns verified aggregated data; LongTail Radar is the decision layer — regime, sizing, exit, stress and accountability.

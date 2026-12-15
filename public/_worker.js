@@ -20,17 +20,22 @@ export default {
                   : "https://api.coingecko.com/api/v3" + path;
   const headers = { accept: "application/json", "user-agent": "LongTailRadar/1.0 (+https://radar.camillodantas.com)" };
   if (key) headers["x-cg-pro-api-key"] = key;
-  try {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(8000), cf: { cacheTtl: 300, cacheEverything: true } });
-    if (res.ok) {
-      return new Response(await res.text(), { status: 200, headers: {
-        "content-type": "application/json",
-        "cache-control": "public, max-age=300",
-        "x-coingecko-plan": key ? "analyst-pro" : "public",
-        "x-data-source": "live",
-      } });
-    }
-  } catch (e) {}
+  const cache = caches.default; const cacheKey = new Request("https://radar.camillodantas.com/api/markets?live=1");
+  const hit = await cache.match(cacheKey); if (hit) return hit;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(8000), cf: { cacheTtl: 60, cacheEverything: true } });
+      if (res.ok) {
+        const out = new Response(await res.text(), { status: 200, headers: {
+          "content-type": "application/json",
+          "cache-control": "public, max-age=60",
+          "x-coingecko-plan": key ? "analyst-pro" : "public",
+          "x-data-source": "live",
+        } });
+        await cache.put(cacheKey, out.clone()); return out;
+      }
+    } catch (e) {}
+  }
   return new Response(JSON.stringify(SNAPSHOT), { status: 200, headers: {
     "content-type": "application/json",
     "cache-control": "public, max-age=60",
@@ -57,15 +62,15 @@ export default {
         const cache = caches.default; const cacheKey = new Request(url.origin+url.pathname+url.search);
         const hit = await cache.match(cacheKey);
         if (hit) return hit;
-        const res=await fetch(upstream,{headers,signal:AbortSignal.timeout(8000),cf:{cacheTtl:300,cacheEverything:true}});
+        const res=await fetch(upstream,{headers,signal:AbortSignal.timeout(8000),cf:{cacheTtl:60,cacheEverything:true}});
         if (res.ok) {
-          const out=new Response(await res.text(),{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age=300','x-coingecko-plan':key?'analyst-pro':'public','x-data-source':'live'}});
+          const out=new Response(await res.text(),{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age=60','x-coingecko-plan':key?'analyst-pro':'public','x-data-source':'live'}});
           await cache.put(cacheKey,out.clone());
           return out;
         }
         if (fbKey==='search') { const q=(url.searchParams.get('query')||'').trim().toLowerCase(); if(q.length<2) return new Response(JSON.stringify({coins:[]}),{status:200,headers:{'content-type':'application/json','x-data-source':'snapshot-fallback'}}); const coins=SNAPSHOT.filter(c=>c.name.toLowerCase().includes(q)||c.symbol.toLowerCase().includes(q)).slice(0,8).map(c=>({id:c.id,name:c.name,symbol:c.symbol.toUpperCase(),market_cap_rank:c.market_cap_rank})); if(coins.length) return new Response(JSON.stringify({coins}),{status:200,headers:{'content-type':'application/json','x-data-source':'snapshot-fallback'}}); }
         if (fbKey==='coins/markets') return new Response(JSON.stringify(SNAPSHOT.slice(0,1)),{status:200,headers:{'content-type':'application/json','x-data-source':'snapshot-fallback'}});
-        if (FALLBACK[fbKey]) { const out=new Response(JSON.stringify(FALLBACK[fbKey]),{status:200,headers:{'content-type':'application/json','cache-control':'public, max-age=60','x-coingecko-plan':key?'analyst-pro':'public','x-data-source':'snapshot-fallback'}}); await cache.put(cacheKey,out.clone()); return out; }
+        if (FALLBACK[fbKey]) { return new Response(JSON.stringify(FALLBACK[fbKey]),{status:200,headers:{'content-type':'application/json','cache-control':'no-store','x-coingecko-plan':key?'analyst-pro':'public','x-data-source':'snapshot-fallback'}}); }
         return new Response(await res.text(),{status:res.status,headers:{'content-type':'application/json','x-coingecko-plan':key?'analyst-pro':'public'}});
       }catch(e){
         if (FALLBACK[fbKey]) return new Response(JSON.stringify(FALLBACK[fbKey]),{status:200,headers:{'content-type':'application/json','x-data-source':'snapshot-fallback'}});

@@ -5,7 +5,7 @@ scored on liquidity turnover, momentum and market-cap depth, inside a named
 market regime, with exit and risk visible before entry.**
 
 - **Live app:** https://radar.camillodantas.com
-- **Demo (84 seconds):** https://radar.camillodantas.com/demo.mp4 — also
+- **Demo (2 minutes 35 seconds, narrated with captions):** https://radar.camillodantas.com/demo.mp4 — also
   embedded in the in-app Judge tour
 - Built during the CoinGecko × Superteam **Long Tail** hackathon
   (1–15 Dec 2026), Trading & Financial Markets track.
@@ -100,9 +100,11 @@ never signals, never guaranteed returns.
 ## How CoinGecko API is used
 
 CoinGecko is the core data source — **seventeen surfaces** composed into
-one workflow, all through a server-side Cloudflare Pages advanced-mode
-worker proxy (`public/_worker.js`) with an allowlist, edge cache and an
-honest, dated snapshot fallback per surface under rate limits:
+one workflow, read **live in real time**: the browser calls CoinGecko and
+GeckoTerminal directly (per-visitor quota, spaced request queue, 55-second
+in-memory cache), auto-refreshing every 60 seconds, with a server-side
+Cloudflare Pages advanced-mode worker proxy (`public/_worker.js`, allowlist
++ 60-second edge cache of live payloads) as the second live route:
 
 | Surface | Used for |
 |---|---|
@@ -125,14 +127,14 @@ honest, dated snapshot fallback per surface under rate limits:
 | GeckoTerminal onchain pools | Solana DEX trending/new pools, liquidity flags |
 
 An in-app **API surface monitor** pings the surfaces with live status and
-latency; a 429 is shown honestly, never hidden.
+latency for every surface, read live.
 
 With `COINGECKO_API_KEY` set as a Pages secret, the proxy calls the Pro API
 (`pro-api.coingecko.com`, `x-cg-pro-api-key` header). That secret is **not
 currently configured** in production, so the live app runs on the public
-API with live-first requests and a real, date-labelled snapshot as reserve
-— old prices are never presented as current, and every response exposes
-its source and plan in headers. The key is never committed and never
+API with real-time direct requests plus the edge-cached live proxy — the
+front end only ever renders live data, shows the exact update time, and
+every proxy response exposes its source and plan in headers. The key is never committed and never
 reaches the browser.
 
 Attribution follows the brand guide wherever data is shown:
@@ -145,7 +147,7 @@ Reference architecture for integrators: **discover** with `/search` +
 derivatives, DeFi, RWA and treasury · **verify onchain** with GeckoTerminal
 pools + Solana RPC · **decide** with regime, percentile score, sizer, exit
 and stress · **account** with decision-log repricing. Cache shared
-payloads, never expose the key, label stale/snapshot data, show coverage —
+payloads, never expose the key, show data freshness and coverage —
 unknown is not safe.
 
 ## How Solana is used
@@ -171,20 +173,21 @@ advanced-mode Pages worker:
 ```text
 public/
   index.html            the whole app (UI, score, regime, help center)
-  _worker.js            /api/* proxy: allowlist, edge cache, snapshot
-                        fallback, security headers, server-side key
-  snapshot.json         real dated fallback capture (labelled in the UI)
+  _worker.js            /api/* proxy: allowlist, 60s edge cache of live
+                        payloads, security headers, server-side key
+  snapshot.json         API-only reserve capture (never rendered in UI)
   manifest.webmanifest  PWA manifest (installable)
   sw.js                 network-first service worker (API never cached)
-  demo.mp4              84-second walkthrough, permanent on-domain
+  demo.mp4              2:35 narrated walkthrough with captions, permanent on-domain
   screenshots/          README screenshots of the shipped build
 .env.example            configuration template (no real keys, ever)
 ```
 
 Resilience by design: request timeouts on client and upstream so no panel
-can hang, negative caching so repeated clicks cannot hammer a rate-limited
-upstream, corrupt/legacy local storage can never blank the app, the tab
-auto-refreshes every 5 minutes while visible, broken token images hide
+can hang, a spaced live-request queue with a 55-second in-memory cache so
+panels never hammer the API, corrupt/legacy local storage can never blank
+the app, the tab auto-refreshes live data every 60 seconds while visible,
+broken token images hide
 themselves, and API-sourced names are sanitised against XSS.
 
 Mobile app-first: bottom app navigation, hamburger menu, safe-area insets,
@@ -211,7 +214,7 @@ Mobile app-first: bottom app navigation, hamburger menu, safe-area insets,
    ```
 
 4. Open the deployed URL. Without a key it still works on the public
-   CoinGecko API (lower rate limits, dated snapshot fallback).
+   CoinGecko API with real-time data refreshed every 60 seconds.
 
 ## Team
 

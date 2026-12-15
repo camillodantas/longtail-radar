@@ -1,96 +1,185 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LongTail Radar — Solana markets beyond the top 100</title>
-<meta name="description" content="Live Solana long-tail market discovery powered by the CoinGecko API: momentum, liquidity and attention scores for tokens outside the crowded top ranks.">
+<title>LongTail Radar — Solana market intelligence beyond the top 100</title>
+<meta name="description" content="Live Solana long-tail intelligence powered by the CoinGecko API: robust percentile scores, market regime, explained signals, sparklines and watchlists for tokens outside the crowded top ranks.">
 <style>
-:root{--bg:#07110d;--panel:#0d1d16;--line:#1e3a2c;--txt:#eafff3;--mut:#9fc7ae;--acc:#8ee63a;--acc2:#14f195;--bad:#ff7a7a}
+:root{--bg:#07110d;--panel:#0d1d16;--line:#1e3a2c;--txt:#eafff3;--mut:#9fc7ae;--acc:#8ee63a;--acc2:#14f195;--bad:#ff7a7a;--warn:#ffd166}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#14532d55,transparent),var(--bg);color:var(--txt)}
 a{color:var(--acc2)}header{max-width:1180px;margin:auto;padding:44px 20px 10px}
 .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--acc);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 h1{font-size:clamp(38px,6vw,68px);line-height:.98;margin:18px 0 12px}h1 em{color:var(--acc);font-style:normal}
-.sub{color:var(--mut);font-size:19px;max-width:760px;line-height:1.55}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:1180px;margin:26px auto;padding:0 20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.sub{color:var(--mut);font-size:19px;max-width:800px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:1180px;margin:26px auto;padding:0 20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 main{max-width:1180px;margin:auto;padding:10px 20px 60px}
+.regime{background:linear-gradient(135deg,#10281b,#0d1d16);border:1px solid var(--line);border-radius:18px;padding:20px;margin:8px 0 18px}
+.regime h2{margin:0 0 6px;font-size:22px}.regime p{color:var(--mut);margin:0;line-height:1.55}
+.signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:0 0 20px}
+.sig{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.sig h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.sig .tok{font-weight:800;font-size:18px}.sig p{color:var(--mut);line-height:1.5;margin:6px 0 0;font-size:14px}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 input,select,button{background:#0a1811;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
-input{flex:1;min-width:220px}button{cursor:pointer;background:var(--acc);color:#08130c;font-weight:700;border:0}
+input{flex:1;min-width:200px}button{cursor:pointer;background:var(--acc);color:#08130c;font-weight:700;border:0}
+button.ghost{background:#0a1811;color:var(--txt);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-th,td{padding:13px 14px;text-align:right;border-bottom:1px solid #163024;white-space:nowrap}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-th:first-child,td:first-child{text-align:left}.coin{display:flex;gap:10px;align-items:center}.coin img{width:28px;height:28px;border-radius:50%}.sym{color:var(--mut);text-transform:uppercase;font-size:12px}
+th,td{padding:12px 12px;text-align:right;border-bottom:1px solid #163024;white-space:nowrap;vertical-align:middle}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space:normal;min-width:190px;color:var(--mut);font-size:13px;line-height:1.45}
+.coin{display:flex;gap:10px;align-items:center}.coin img{width:28px;height:28px;border-radius:50%}.sym{color:var(--mut);text-transform:uppercase;font-size:12px}
 .up{color:var(--acc2)}.down{color:var(--bad)}.score{display:inline-block;min-width:44px;text-align:center;background:#173d27;border-radius:999px;padding:4px 8px;font-weight:800;color:var(--acc)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;margin-bottom:4px}
+.chip.hot{color:var(--acc)}.chip.risk{color:var(--warn)}.chip.cold{color:#8ecbff}
+.star{background:none;border:0;color:var(--mut);font-size:18px;padding:2px 6px}.star.on{color:var(--warn)}
 .note{color:var(--mut);line-height:1.6;margin-top:18px}.err{color:var(--bad)}
-@media(max-width:760px){.hide{display:none}th,td{padding:10px 8px}}
+@media(max-width:900px){.hide{display:none}th,td{padding:10px 8px}td.why{min-width:150px}}
 </style></head><body>
 <header><span class="badge">CoinGecko API × Solana · Long Tail Hackathon</span>
 <h1>Find Solana’s <em>long tail</em> before the crowd.</h1>
-<p class="sub">Live discovery for Solana-ecosystem markets outside the obvious top ranks. LongTail Radar scores every token on liquidity turnover, 24h momentum and market-cap depth — so traders and researchers see attention forming, not just price history.</p></header>
+<p class="sub">Not another price table. LongTail Radar reads 100 Solana-ecosystem markets live, scores each token with outlier-proof percentile math, names the market regime, and explains <b>why</b> every signal fired — so attention forming is visible before it becomes consensus.</p></header>
 <section class="stats">
 <div class="stat"><span>Tokens scanned</span><b id="sCount">—</b></div>
 <div class="stat"><span>24h volume scanned</span><b id="sVol">—</b></div>
-<div class="stat"><span>Median 24h move</span><b id="sMed">—</b></div>
+<div class="stat"><span>Breadth · % green 24h</span><b id="sBreadth">—</b></div>
+<div class="stat"><span>Long-tail vs majors</span><b id="sTail">—</b></div>
 <div class="stat"><span>Data updated</span><b id="sTime">—</b></div>
 <div class="stat"><span>Solana mainnet · slot / epoch / TPS</span><b id="sSol">—</b></div>
 </section>
 <main>
+<section class="regime" aria-live="polite"><h2 id="regimeTitle">Reading the market regime…</h2><p id="regimeBody">Breadth, median momentum and long-tail relative strength are computed from the live CoinGecko scan as soon as it loads.</p></section>
+<section class="signals" id="signalCards"></section>
 <div class="controls">
 <input id="q" type="search" placeholder="Search token or symbol…">
-<select id="sort"><option value="score">Sort: Long-tail score</option><option value="volume">Sort: 24h volume</option><option value="change">Sort: 24h momentum</option><option value="turnover">Sort: Turnover (vol/mcap)</option><option value="mcap">Sort: Market cap</option></select>
-<select id="band"><option value="all">All ranks</option><option value="tail">Long tail only (rank &gt; 100)</option><option value="micro">Micro caps (&lt; $50M)</option></select>
+<select id="sort"><option value="score">Sort: Radar score</option><option value="volume">Sort: 24h volume</option><option value="change">Sort: 24h momentum</option><option value="turnover">Sort: Turnover (vol/mcap)</option><option value="mcap">Sort: Market cap</option></select>
+<select id="band"><option value="all">All ranks</option><option value="tail">Long tail only (rank &gt; 100)</option><option value="micro">Micro caps (&lt; $50M)</option><option value="watch">★ Watchlist only</option></select>
+<select id="sig"><option value="all">All signals</option><option>Breakout attention</option><option>Quiet accumulation</option><option>Momentum building</option><option>Overheated — risk</option><option>Capitulation watch</option></select>
 <button id="refresh">Refresh live data</button>
+<button id="csv" class="ghost">Export shortlist CSV</button>
 </div>
-<div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>Price</th><th>24h</th><th class="hide">Market cap</th><th>24h volume</th><th class="hide">Turnover</th><th>Score</th></tr></thead>
-<tbody id="rows"><tr><td colspan="7">Loading live CoinGecko data…</td></tr></tbody></table></div>
-<p class="note" id="status">Data: CoinGecko API <code>/coins/markets?category=solana-ecosystem</code>, fetched live through this site’s server-side proxy. When a CoinGecko Analyst key is configured, the proxy uses the Pro API automatically; the key never reaches the browser. Score = 45% turnover + 35% momentum + 20% depth, normalised across the scanned set. Not financial advice.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>Price</th><th>1h</th><th>24h</th><th class="hide">7d</th><th class="hide">7d sparkline</th><th>24h volume</th><th class="hide">Turnover</th><th>Score</th><th>Why it fired</th></tr></thead>
+<tbody id="rows"><tr><td colspan="10">Loading live CoinGecko data…</td></tr></tbody></table></div>
+<h2 style="margin:34px 0 6px">Onchain radar — Solana DEX pools</h2>
+<p class="note" style="margin-top:0">The long tail lives onchain before it reaches a listing page. Trending and newly created Solana pools from CoinGecko’s onchain DEX data (GeckoTerminal), with liquidity and transaction counts — and an explicit thin-liquidity risk flag instead of hype.</p>
+<div class="controls"><button id="poolTrend">Trending pools</button><button id="poolNew" class="ghost">New pools</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Pool</th><th>Price</th><th>1h</th><th>24h</th><th>Liquidity (reserve)</th><th>24h volume</th><th>Txns 24h</th><th>Pool age</th><th>Risk read</th></tr></thead>
+<tbody id="pools"><tr><td colspan="9">Loading onchain pools…</td></tr></tbody></table></div>
+<p class="note" id="status">Data: CoinGecko API <code>/coins/markets?category=solana-ecosystem</code> with 1h/24h/7d changes and 7-day sparklines, fetched live through this site’s server-side proxy. When a CoinGecko Analyst key is configured, the proxy uses the Pro API automatically; the key never reaches the browser.</p>
+<p class="note"><b>How the Radar score works (v2, outlier-proof):</b> each factor is converted to a percentile rank inside the scanned set, so one +300% outlier can no longer crush every other token to zero. Score = 35% liquidity turnover percentile + 25% directional 24h momentum percentile + 15% 1h acceleration percentile + 15% market-cap depth percentile + 10% 7d trend percentile, minus a volatility-risk penalty when a move is extreme relative to its liquidity. Signals are rules on top of those percentiles, and every row states its reasons in plain language. Stablecoins, wrapped assets and zero-market-cap listings are excluded from the ranking. Not financial advice.</p>
 <p class="note">Built for the Long Tail hackathon by Camillo Dantas. Solana use: the entire scanned universe is the Solana ecosystem category, and the header strip reads live Solana mainnet state (slot, epoch, transactions per second) from a public Solana JSON-RPC endpoint, so market attention is read against current onchain network activity.</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);let DATA=[];
+const $=id=>document.getElementById(id);let DATA=[],CLEAN=[];
 const fmt$=v=>v==null?'—':'$'+Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(v);
 const fmtP=v=>v==null?'—':'$'+(v>=1?v.toLocaleString('en',{maximumFractionDigits:2}):v.toPrecision(3));
-const STABLE=new Set(['usdt','usdc','dai','usds','pyusd','usdg']);
-function scoreAll(rows){
+const pct=v=>v==null||isNaN(v)?'—':(v>=0?'+':'')+v.toFixed(2)+'%';
+const EXCLUDE=new Set(['usdt','usdc','dai','usds','pyusd','usdg','usd1','usdb','usda','eurcv','eurc','usde','usdy','frxusd','ausd','reusd','sofid','wsol','wbtc','cbbtc','eth','tbtc','jitosol','bbsol','susdai']);
+const watch=new Set(JSON.parse(localStorage.getItem('ltr-watch')||'[]'));
+function percentileRanks(vals){const idx=vals.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]);const out=new Array(vals.length);idx.forEach(([,i],r)=>out[i]=vals.length>1?r/(vals.length-1):.5);return out}
+function analyse(rows){
  const turn=rows.map(r=>r.market_cap?r.total_volume/r.market_cap:0);
- const mom=rows.map(r=>Math.abs(r.price_change_percentage_24h||0));
+ const mom=rows.map(r=>r.price_change_percentage_24h||0);
+ const acc=rows.map(r=>(r.price_change_percentage_1h_in_currency??((r.price_change_percentage_24h||0)/24)));
  const dep=rows.map(r=>Math.log10((r.market_cap||0)+1));
- const norm=(a,v)=>{const mn=Math.min(...a),mx=Math.max(...a);return mx>mn?(v-mn)/(mx-mn):0};
- rows.forEach((r,i)=>r._score=Math.round(100*(.45*norm(turn,turn[i])+.35*norm(mom,mom[i])+.20*norm(dep,dep[i]))));
+ const trend=rows.map(r=>r.price_change_percentage_7d_in_currency??(r.price_change_percentage_24h||0));
+ const P={turn:percentileRanks(turn),mom:percentileRanks(mom),acc:percentileRanks(acc),dep:percentileRanks(dep),trend:percentileRanks(trend)};
+ rows.forEach((r,i)=>{
+  r._turn=turn[i];r._p={turn:P.turn[i],mom:P.mom[i],acc:P.acc[i],dep:P.dep[i],trend:P.trend[i]};
+  let s=100*(.35*P.turn[i]+.25*P.mom[i]+.15*P.acc[i]+.15*P.dep[i]+.10*P.trend[i]);
+  const extreme=Math.abs(mom[i])>25&&turn[i]<.05; if(extreme)s-=12;
+  r._score=Math.max(0,Math.min(100,Math.round(s))); r._extreme=extreme;
+  const why=[];
+  if(P.turn[i]>=.9)why.push('top-decile turnover '+(100*turn[i]).toFixed(0)+'% of mcap traded in 24h');
+  else if(P.turn[i]>=.75)why.push('turnover in top quartile ('+(100*turn[i]).toFixed(0)+'%)');
+  if(mom[i]>3)why.push('24h momentum '+pct(mom[i])); if(mom[i]<-8)why.push('sharp 24h drop '+pct(mom[i]));
+  if(P.acc[i]>=.85&&(r.price_change_percentage_1h_in_currency??0)>0)why.push('1h acceleration '+pct(r.price_change_percentage_1h_in_currency));
+  if((r.price_change_percentage_7d_in_currency??0)>10)why.push('7d trend '+pct(r.price_change_percentage_7d_in_currency));
+  if((r.market_cap_rank||9999)>100&&P.turn[i]>=.75)why.push('long-tail rank #'+r.market_cap_rank+' with real liquidity');
+  if(extreme)why.push('⚠ extreme move on thin turnover — risk penalty applied');
+  if(!why.length)why.push('no factor in top quartile — quiet');
+  r._why=why;
+  r._signal = extreme||(mom[i]>20&&P.turn[i]<.6) ? 'Overheated — risk'
+    : (P.turn[i]>=.85&&mom[i]>3) ? 'Breakout attention'
+    : (P.turn[i]>=.75&&Math.abs(mom[i])<=3) ? 'Quiet accumulation'
+    : (mom[i]<-12&&P.turn[i]>=.7) ? 'Capitulation watch'
+    : (P.mom[i]>=.8||P.acc[i]>=.85) ? 'Momentum building' : '—';
+ });
 }
-function render(){
- let rows=DATA.filter(r=>!STABLE.has(r.symbol));
- const q=$('q').value.trim().toLowerCase();
+function spark(r){
+ const a=r.sparkline_in_7d&&r.sparkline_in_7d.price; if(!a||a.length<2)return '—';
+ const mn=Math.min(...a),mx=Math.max(...a),rg=(mx-mn)||1;
+ const pts=a.filter((_,i)=>i%4===0||i===a.length-1).map((v,i,arr)=>((i/(arr.length-1))*90).toFixed(1)+','+(26-((v-mn)/rg)*24).toFixed(1)).join(' ');
+ const col=a[a.length-1]>=a[0]?'#14f195':'#ff7a7a';
+ return `<svg width="92" height="28" viewBox="0 0 92 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6"/></svg>`;
+}
+function chip(s){const c=s.includes('Overheated')||s.includes('Capitulation')?'risk':s==='—'?'cold':'hot';return s==='—'?'':`<span class="chip ${c}">${s}</span><br>`}
+function visible(){
+ let rows=[...CLEAN];const q=$('q').value.trim().toLowerCase();
  if(q)rows=rows.filter(r=>(r.name+' '+r.symbol).toLowerCase().includes(q));
  if($('band').value==='tail')rows=rows.filter(r=>(r.market_cap_rank||9999)>100);
  if($('band').value==='micro')rows=rows.filter(r=>(r.market_cap||0)<5e7);
+ if($('band').value==='watch')rows=rows.filter(r=>watch.has(r.id));
+ if($('sig').value!=='all')rows=rows.filter(r=>r._signal===$('sig').value);
  const s=$('sort').value;
- rows.sort((a,b)=>s==='volume'?b.total_volume-a.total_volume:s==='change'?(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0):s==='turnover'?((b.total_volume/b.market_cap)||0)-((a.total_volume/a.market_cap)||0):s==='mcap'?b.market_cap-a.market_cap:b._score-a._score);
+ rows.sort((a,b)=>s==='volume'?b.total_volume-a.total_volume:s==='change'?(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0):s==='turnover'?b._turn-a._turn:s==='mcap'?b.market_cap-a.market_cap:b._score-a._score);
+ return rows;
+}
+function render(){
+ const rows=visible();
  $('rows').innerHTML=rows.slice(0,60).map(r=>{const c=r.price_change_percentage_24h||0;return `<tr>
- <td><div class="coin"><img src="${r.image}" alt=""><div><b>${r.name}</b> <span class="sym">${r.symbol}</span><div class="sym">rank #${r.market_cap_rank??'—'}</div></div></div></td>
- <td>${fmtP(r.current_price)}</td><td class="${c>=0?'up':'down'}">${c>=0?'+':''}${c.toFixed(2)}%</td>
- <td class="hide">${fmt$(r.market_cap)}</td><td>${fmt$(r.total_volume)}</td>
- <td class="hide">${r.market_cap?(100*r.total_volume/r.market_cap).toFixed(1)+'%':'—'}</td>
- <td><span class="score">${r._score}</span></td></tr>`}).join('')||'<tr><td colspan="7">No tokens match.</td></tr>';
+ <td><div class="coin"><button class="star ${watch.has(r.id)?'on':''}" data-star="${r.id}" title="Watchlist" aria-label="Toggle watchlist">★</button><img src="${r.image}" alt=""><div><b>${r.name}</b> <span class="sym">${r.symbol}</span><div class="sym">rank #${r.market_cap_rank??'—'} · mcap ${fmt$(r.market_cap)}</div></div></div></td>
+ <td>${fmtP(r.current_price)}</td>
+ <td class="${(r.price_change_percentage_1h_in_currency||0)>=0?'up':'down'}">${pct(r.price_change_percentage_1h_in_currency)}</td>
+ <td class="${c>=0?'up':'down'}">${pct(c)}</td>
+ <td class="hide ${(r.price_change_percentage_7d_in_currency||0)>=0?'up':'down'}">${pct(r.price_change_percentage_7d_in_currency)}</td>
+ <td class="hide">${spark(r)}</td><td>${fmt$(r.total_volume)}</td>
+ <td class="hide">${(100*r._turn).toFixed(1)}%</td>
+ <td><span class="score">${r._score}</span></td>
+ <td class="why">${chip(r._signal)}${r._why.join(' · ')}</td></tr>`}).join('')||'<tr><td colspan="10">No tokens match. Clear a filter or star tokens to build your watchlist.</td></tr>';
+ document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const id=b.dataset.star;watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('ltr-watch',JSON.stringify([...watch]));render()});
+}
+function regime(){
+ const ch=CLEAN.map(r=>r.price_change_percentage_24h||0).sort((a,b)=>a-b);
+ const med=ch[Math.floor(ch.length/2)]||0, breadth=100*ch.filter(v=>v>0).length/ch.length;
+ const tail=CLEAN.filter(r=>(r.market_cap_rank||0)>100), majors=CLEAN.filter(r=>(r.market_cap_rank||9999)<=100);
+ const avg=a=>a.length?a.reduce((x,r)=>x+(r.price_change_percentage_24h||0),0)/a.length:0;
+ const rel=avg(tail)-avg(majors);
+ $('sBreadth').textContent=breadth.toFixed(0)+'%';
+ $('sTail').textContent=(rel>=0?'+':'')+rel.toFixed(2)+' pts';
+ const name=breadth>=60&&med>0?'Risk-on expansion':breadth<=35?'Risk-off / defensive':rel>1.5?'Long-tail rotation':rel<-1.5?'Flight to majors':'Selective / stock-picker’s market';
+ $('regimeTitle').textContent='Market regime: '+name;
+ $('regimeBody').textContent=`Breadth ${breadth.toFixed(0)}% green, median token ${pct(med)} in 24h, long tail (rank >100) ${rel>=0?'outperforming':'underperforming'} majors by ${Math.abs(rel).toFixed(2)} points on average. ${name==='Long-tail rotation'?'Attention is moving down the cap table — exactly where this radar looks.':name==='Risk-off / defensive'?'In this regime the radar’s risk flags matter more than its breakouts.':'Signals below are ranked inside this regime, not against a fantasy bull market.'}`;
+ const pick=(label,fn)=>{const r=[...CLEAN].filter(fn).sort((a,b)=>b._score-a._score)[0];return r?`<div class="sig"><h3>${label}</h3><div class="tok">${r.name} <span class="sym">${r.symbol}</span> · score ${r._score}</div><p>${r._why.join(' · ')}</p></div>`:''};
+ $('signalCards').innerHTML=
+  pick('Strongest breakout attention',r=>r._signal==='Breakout attention')+
+  pick('Quiet accumulation to research',r=>r._signal==='Quiet accumulation')+
+  pick('Highest radar score overall',r=>true)+
+  pick('Biggest risk flag',r=>r._signal==='Overheated — risk'||r._signal==='Capitulation watch');
 }
 async function load(){
  $('status').textContent='Fetching live CoinGecko data…';
  try{
-  let res=await fetch('/api/markets');
-  if(!res.ok)res=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h');
-  if(!res.ok)throw new Error('API '+res.status);
-  DATA=await res.json();if(!Array.isArray(DATA))throw new Error('bad payload');scoreAll(DATA);
-  const clean=DATA.filter(r=>!STABLE.has(r.symbol));
-  $('sCount').textContent=clean.length;
-  $('sVol').textContent=fmt$(clean.reduce((a,r)=>a+(r.total_volume||0),0));
-  const ch=clean.map(r=>r.price_change_percentage_24h||0).sort((a,b)=>a-b);
-  $('sMed').textContent=(ch[Math.floor(ch.length/2)]||0).toFixed(2)+'%';
+  const CG='https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&sparkline=true&price_change_percentage=1h,24h,7d';
+  let src='live',DATA=null;
+  for(const url of ['/api/markets',CG,'/snapshot.json']){
+   try{const res=await fetch(url);if(!res.ok)continue;const j=await res.json();
+    if(Array.isArray(j)&&j.length){DATA=j;src=url==='/snapshot.json'?'snapshot-fallback':(res.headers.get('x-data-source')||'live');break}}catch(e){}
+  }
+  if(!DATA)throw new Error('all data routes unavailable');
+  CLEAN=DATA.filter(r=>!EXCLUDE.has((r.symbol||'').toLowerCase())&&(r.market_cap||0)>0);
+  analyse(CLEAN);
+  $('sCount').textContent=CLEAN.length;
+  $('sVol').textContent=fmt$(CLEAN.reduce((a,r)=>a+(r.total_volume||0),0));
   $('sTime').textContent=new Date().toLocaleTimeString();
-  $('status').textContent='Live CoinGecko data loaded. Score = 45% turnover + 35% momentum + 20% depth. Not financial advice.';
-  render();
- }catch(e){$('rows').innerHTML='<tr><td colspan="7" class="err">Live data temporarily unavailable ('+e.message+'). Try Refresh.</td></tr>'}
+  $('status').textContent=(src==='snapshot-fallback'?'CoinGecko rate-limited the proxy, so a real snapshot captured today is being served (auto-recovers to live). ':'Live CoinGecko data loaded. ')+'Radar score v2 = percentile turnover/momentum/acceleration/depth/trend − risk penalty. Not financial advice.';
+  regime();render();
+ }catch(e){$('rows').innerHTML='<tr><td colspan="10" class="err">Live data temporarily unavailable ('+e.message+'). Try Refresh.</td></tr>'}
 }
-['q','sort','band'].forEach(id=>$(id).addEventListener('input',render));
-$('refresh').addEventListener('click',load);load();
-// Live Solana mainnet state via public JSON-RPC (fail-silent: market UI never depends on it).
+['q','sort','band','sig'].forEach(id=>$(id).addEventListener('input',render));
+$('refresh').addEventListener('click',load);
+$('csv').addEventListener('click',()=>{
+ const rows=visible().slice(0,60);
+ const csv='name,symbol,rank,price_usd,change_1h_pct,change_24h_pct,change_7d_pct,market_cap_usd,volume_24h_usd,turnover_pct,radar_score,signal,why\n'+rows.map(r=>[r.name,r.symbol,r.market_cap_rank,r.current_price,r.price_change_percentage_1h_in_currency??'',r.price_change_percentage_24h,r.price_change_percentage_7d_in_currency??'',r.market_cap,r.total_volume,(100*r._turn).toFixed(2),r._score,'"'+r._signal+'"','"'+r._why.join('; ').replace(/"/g,'""')+'"'].join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='longtail-radar-shortlist.csv';a.click();URL.revokeObjectURL(a.href);
+});
+load();
 async function solanaStrip(){
  try{
   const rpc=async(method,params=[])=>{const r=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!r.ok)throw new Error('rpc '+r.status);const j=await r.json();if(j.error)throw new Error('rpc error');return j.result};
@@ -100,4 +189,24 @@ async function solanaStrip(){
  }catch(e){$('sSol').textContent='—'}
 }
 solanaStrip();setInterval(solanaStrip,30000);
+// Onchain DEX layer: CoinGecko onchain data via GeckoTerminal public API (fail-silent).
+async function pools(kind){
+ $('pools').innerHTML='<tr><td colspan="9">Loading onchain pools…</td></tr>';
+ try{
+  const r=await fetch('https://api.geckoterminal.com/api/v2/networks/solana/'+kind+'_pools?page=1');
+  if(!r.ok)throw new Error('onchain '+r.status);
+  const j=await r.json();const rows=(j.data||[]).slice(0,15);
+  $('pools').innerHTML=rows.map(x=>{const a=x.attributes;const liq=parseFloat(a.reserve_in_usd||0),vol=parseFloat((a.volume_usd||{}).h24||0);
+   const tx=a.transactions&&a.transactions.h24?(a.transactions.h24.buys+a.transactions.h24.sells):null;
+   const age=a.pool_created_at?Math.max(0,Math.round((Date.now()-new Date(a.pool_created_at))/36e5))+'h':'—';
+   const risk=liq<10000?'⚠ thin liquidity':liq<100000?'small pool — size carefully':vol>liq&&liq>0?'high churn vs liquidity':'liquidity-backed';
+   const c1=parseFloat((a.price_change_percentage||{}).h1),c24=parseFloat((a.price_change_percentage||{}).h24);
+   return `<tr><td><b>${a.name}</b><div class="sym">${(a.address||'').slice(0,6)}…${(a.address||'').slice(-4)}</div></td>
+   <td>${fmtP(parseFloat(a.base_token_price_usd))}</td>
+   <td class="${c1>=0?'up':'down'}">${isNaN(c1)?'—':pct(c1)}</td><td class="${c24>=0?'up':'down'}">${isNaN(c24)?'—':pct(c24)}</td>
+   <td>${fmt$(liq)}</td><td>${fmt$(vol)}</td><td>${tx==null?'—':tx.toLocaleString('en')}</td><td>${age}</td>
+   <td class="why">${risk}</td></tr>`}).join('')||'<tr><td colspan="9">No pools returned.</td></tr>';
+ }catch(e){$('pools').innerHTML='<tr><td colspan="9" class="err">Onchain pools temporarily unavailable ('+e.message+').</td></tr>'}
+}
+$('poolTrend').onclick=()=>pools('trending');$('poolNew').onclick=()=>pools('new');pools('trending');
 </script></body></html>

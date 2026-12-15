@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTail Radar — Solana markets beyond the top 100</title>
+<meta name="description" content="Live Solana long-tail market discovery powered by the CoinGecko API: momentum, liquidity and attention scores for tokens outside the crowded top ranks.">
+<style>
+:root{--bg:#07110d;--panel:#0d1d16;--line:#1e3a2c;--txt:#eafff3;--mut:#9fc7ae;--acc:#8ee63a;--acc2:#14f195;--bad:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#14532d55,transparent),var(--bg);color:var(--txt)}
+a{color:var(--acc2)}header{max-width:1180px;margin:auto;padding:44px 20px 10px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--acc);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,68px);line-height:.98;margin:18px 0 12px}h1 em{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);font-size:19px;max-width:760px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:1180px;margin:26px auto;padding:0 20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+main{max-width:1180px;margin:auto;padding:10px 20px 60px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+input,select,button{background:#0a1811;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+input{flex:1;min-width:220px}button{cursor:pointer;background:var(--acc);color:#08130c;font-weight:700;border:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:13px 14px;text-align:right;border-bottom:1px solid #163024;white-space:nowrap}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+th:first-child,td:first-child{text-align:left}.coin{display:flex;gap:10px;align-items:center}.coin img{width:28px;height:28px;border-radius:50%}.sym{color:var(--mut);text-transform:uppercase;font-size:12px}
+.up{color:var(--acc2)}.down{color:var(--bad)}.score{display:inline-block;min-width:44px;text-align:center;background:#173d27;border-radius:999px;padding:4px 8px;font-weight:800;color:var(--acc)}
+.note{color:var(--mut);line-height:1.6;margin-top:18px}.err{color:var(--bad)}
+@media(max-width:760px){.hide{display:none}th,td{padding:10px 8px}}
+</style></head><body>
+<header><span class="badge">CoinGecko API × Solana · Long Tail Hackathon</span>
+<h1>Find Solana’s <em>long tail</em> before the crowd.</h1>
+<p class="sub">Live discovery for Solana-ecosystem markets outside the obvious top ranks. LongTail Radar scores every token on liquidity turnover, 24h momentum and market-cap depth — so traders and researchers see attention forming, not just price history.</p></header>
+<section class="stats">
+<div class="stat"><span>Tokens scanned</span><b id="sCount">—</b></div>
+<div class="stat"><span>24h volume scanned</span><b id="sVol">—</b></div>
+<div class="stat"><span>Median 24h move</span><b id="sMed">—</b></div>
+<div class="stat"><span>Data updated</span><b id="sTime">—</b></div>
+<div class="stat"><span>Solana mainnet · slot / epoch / TPS</span><b id="sSol">—</b></div>
+</section>
+<main>
+<div class="controls">
+<input id="q" type="search" placeholder="Search token or symbol…">
+<select id="sort"><option value="score">Sort: Long-tail score</option><option value="volume">Sort: 24h volume</option><option value="change">Sort: 24h momentum</option><option value="turnover">Sort: Turnover (vol/mcap)</option><option value="mcap">Sort: Market cap</option></select>
+<select id="band"><option value="all">All ranks</option><option value="tail">Long tail only (rank &gt; 100)</option><option value="micro">Micro caps (&lt; $50M)</option></select>
+<button id="refresh">Refresh live data</button>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>Price</th><th>24h</th><th class="hide">Market cap</th><th>24h volume</th><th class="hide">Turnover</th><th>Score</th></tr></thead>
+<tbody id="rows"><tr><td colspan="7">Loading live CoinGecko data…</td></tr></tbody></table></div>
+<p class="note" id="status">Data: CoinGecko API <code>/coins/markets?category=solana-ecosystem</code>, fetched live through this site’s server-side proxy. When a CoinGecko Analyst key is configured, the proxy uses the Pro API automatically; the key never reaches the browser. Score = 45% turnover + 35% momentum + 20% depth, normalised across the scanned set. Not financial advice.</p>
+<p class="note">Built for the Long Tail hackathon by Camillo Dantas. Solana use: the entire scanned universe is the Solana ecosystem category, and the header strip reads live Solana mainnet state (slot, epoch, transactions per second) from a public Solana JSON-RPC endpoint, so market attention is read against current onchain network activity.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let DATA=[];
+const fmt$=v=>v==null?'—':'$'+Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(v);
+const fmtP=v=>v==null?'—':'$'+(v>=1?v.toLocaleString('en',{maximumFractionDigits:2}):v.toPrecision(3));
+const STABLE=new Set(['usdt','usdc','dai','usds','pyusd','usdg']);
+function scoreAll(rows){
+ const turn=rows.map(r=>r.market_cap?r.total_volume/r.market_cap:0);
+ const mom=rows.map(r=>Math.abs(r.price_change_percentage_24h||0));
+ const dep=rows.map(r=>Math.log10((r.market_cap||0)+1));
+ const norm=(a,v)=>{const mn=Math.min(...a),mx=Math.max(...a);return mx>mn?(v-mn)/(mx-mn):0};
+ rows.forEach((r,i)=>r._score=Math.round(100*(.45*norm(turn,turn[i])+.35*norm(mom,mom[i])+.20*norm(dep,dep[i]))));
+}
+function render(){
+ let rows=DATA.filter(r=>!STABLE.has(r.symbol));
+ const q=$('q').value.trim().toLowerCase();
+ if(q)rows=rows.filter(r=>(r.name+' '+r.symbol).toLowerCase().includes(q));
+ if($('band').value==='tail')rows=rows.filter(r=>(r.market_cap_rank||9999)>100);
+ if($('band').value==='micro')rows=rows.filter(r=>(r.market_cap||0)<5e7);
+ const s=$('sort').value;
+ rows.sort((a,b)=>s==='volume'?b.total_volume-a.total_volume:s==='change'?(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0):s==='turnover'?((b.total_volume/b.market_cap)||0)-((a.total_volume/a.market_cap)||0):s==='mcap'?b.market_cap-a.market_cap:b._score-a._score);
+ $('rows').innerHTML=rows.slice(0,60).map(r=>{const c=r.price_change_percentage_24h||0;return `<tr>
+ <td><div class="coin"><img src="${r.image}" alt=""><div><b>${r.name}</b> <span class="sym">${r.symbol}</span><div class="sym">rank #${r.market_cap_rank??'—'}</div></div></div></td>
+ <td>${fmtP(r.current_price)}</td><td class="${c>=0?'up':'down'}">${c>=0?'+':''}${c.toFixed(2)}%</td>
+ <td class="hide">${fmt$(r.market_cap)}</td><td>${fmt$(r.total_volume)}</td>
+ <td class="hide">${r.market_cap?(100*r.total_volume/r.market_cap).toFixed(1)+'%':'—'}</td>
+ <td><span class="score">${r._score}</span></td></tr>`}).join('')||'<tr><td colspan="7">No tokens match.</td></tr>';
+}
+async function load(){
+ $('status').textContent='Fetching live CoinGecko data…';
+ try{
+  let res=await fetch('/api/markets');
+  if(!res.ok)res=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&sparkline=false&price_change_percentage=24h');
+  if(!res.ok)throw new Error('API '+res.status);
+  DATA=await res.json();if(!Array.isArray(DATA))throw new Error('bad payload');scoreAll(DATA);
+  const clean=DATA.filter(r=>!STABLE.has(r.symbol));
+  $('sCount').textContent=clean.length;
+  $('sVol').textContent=fmt$(clean.reduce((a,r)=>a+(r.total_volume||0),0));
+  const ch=clean.map(r=>r.price_change_percentage_24h||0).sort((a,b)=>a-b);
+  $('sMed').textContent=(ch[Math.floor(ch.length/2)]||0).toFixed(2)+'%';
+  $('sTime').textContent=new Date().toLocaleTimeString();
+  $('status').textContent='Live CoinGecko data loaded. Score = 45% turnover + 35% momentum + 20% depth. Not financial advice.';
+  render();
+ }catch(e){$('rows').innerHTML='<tr><td colspan="7" class="err">Live data temporarily unavailable ('+e.message+'). Try Refresh.</td></tr>'}
+}
+['q','sort','band'].forEach(id=>$(id).addEventListener('input',render));
+$('refresh').addEventListener('click',load);load();
+// Live Solana mainnet state via public JSON-RPC (fail-silent: market UI never depends on it).
+async function solanaStrip(){
+ try{
+  const rpc=async(method,params=[])=>{const r=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!r.ok)throw new Error('rpc '+r.status);const j=await r.json();if(j.error)throw new Error('rpc error');return j.result};
+  const [epoch,samples]=await Promise.all([rpc('getEpochInfo'),rpc('getRecentPerformanceSamples',[1])]);
+  const s=samples&&samples[0];const tps=s&&s.samplePeriodSecs?Math.round(s.numTransactions/s.samplePeriodSecs):null;
+  $('sSol').textContent=epoch.absoluteSlot.toLocaleString('en')+' / '+epoch.epoch+(tps?' / '+tps.toLocaleString('en')+' TPS':'');
+ }catch(e){$('sSol').textContent='—'}
+}
+solanaStrip();setInterval(solanaStrip,30000);
+</script></body></html>

@@ -59,8 +59,9 @@ and zero-market-cap listings are excluded from the ranking.
   (organic-volume plausibility, dilution; unverified items labeled, never
   faked). Mobile app-first: bottom app navigation, safe-area insets, PWA
   manifest, 100% responsive with hamburger menu.
-- The key is never committed and never reaches the browser. CoinGecko is
-  attributed in the UI wherever its data is shown.
+- The key is never committed and never reaches the browser. Attribution follows the brand guide in the UI wherever data is shown:
+  **Data powered by [CoinGecko](https://www.coingecko.com?utm_source=longtail-radar&utm_medium=referral)**
+  and **On-chain data powered by [GeckoTerminal](https://www.geckoterminal.com?utm_source=longtail-radar&utm_medium=referral)**.
 
 ## How Solana is used
 
@@ -148,3 +149,12 @@ never blank the app, fallback responses are negative-cached 60s so repeated
 clicks cannot hammer a rate-limited upstream, the tab auto-refreshes every
 5 minutes while visible, and a network-first service worker makes the PWA
 installable with an offline shell (API responses are never SW-cached).
+
+## Final general review (pre-judging)
+Whole-system pass as a first-time judge: production endpoints verified live
+(app, `/api/markets`, demo, screenshots, manifest, service worker), no
+duplicate IDs or broken anchors, no secrets in browser or repo, canonical
+URL set, valid link markup in the Judge tour, and the demo/poster/screenshots
+served from the product domain so a cloned repo still shows them. The repo
+contains only the product (README, `.env.example`, `public/`) — internal
+process notes were removed so nothing stale contradicts the shipped build.

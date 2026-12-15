@@ -10,7 +10,8 @@ Not financial advice.
 ## What it does
 
 Scans the Solana-ecosystem category (100 markets by volume) live from the
-CoinGecko API and scores every token with **outlier-proof percentile math**
+CoinGecko API, excludes stablecoins and wrapped/bridged assets, and scores
+every remaining token with **outlier-proof percentile math**
 (v2): each factor becomes a percentile rank inside the scanned set, so one
 +300% outlier cannot crush every other token to zero.
 
@@ -102,7 +103,7 @@ No build step and no dependencies — static HTML plus one advanced-mode Pages w
 
 ![Desktop — regime, scan and signals](https://radar.camillodantas.com/screenshots/desktop.png)
 ![Mobile app-first — light-blue identity](https://radar.camillodantas.com/screenshots/mobile.png)
-![Demo frame — judge tour](https://radar.camillodantas.com/screenshots/demo.png)
+![Scan — ranked tokens with sparklines and explained signals](https://radar.camillodantas.com/screenshots/demo.png)
 
 Real screenshots of the live app (desktop 1440px, mobile 390px), hosted on
 the product domain so they always show the shipped build. Live app:

@@ -5,7 +5,7 @@ scored on liquidity turnover, momentum and market-cap depth, inside a named
 market regime, with exit and risk visible before entry.**
 
 - **Live app:** https://radar.camillodantas.com
-- **Demo (2 minutes 35 seconds, narrated with captions):** https://radar.camillodantas.com/demo.mp4 — also
+- **Demo (66 seconds, real screen recording with narration and captions):** https://radar.camillodantas.com/demo.mp4 — also
   embedded in the in-app Judge tour
 - Built during the CoinGecko × Superteam **Long Tail** hackathon
   (1–15 Dec 2026), Trading & Financial Markets track.
@@ -178,7 +178,7 @@ public/
   snapshot.json         API-only reserve capture (never rendered in UI)
   manifest.webmanifest  PWA manifest (installable)
   sw.js                 network-first service worker (API never cached)
-  demo.mp4              2:35 narrated walkthrough with captions, permanent on-domain
+  demo.mp4              66s real screen recording, narrated with captions, permanent on-domain
   screenshots/          README screenshots of the shipped build
 .env.example            configuration template (no real keys, ever)
 ```

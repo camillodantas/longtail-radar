@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LongTail Radar — Solana market intelligence beyond the top 100</title>
+<title>LongTail Radar — Solana market-regime engine & position sizer beyond the top 100</title>
 <meta name="description" content="Live Solana long-tail intelligence powered by the CoinGecko API: robust percentile scores, market regime, explained signals, sparklines and watchlists for tokens outside the crowded top ranks.">
 <style>
 :root{--bg:#07110d;--panel:#0d1d16;--line:#1e3a2c;--txt:#eafff3;--mut:#9fc7ae;--acc:#8ee63a;--acc2:#14f195;--bad:#ff7a7a;--warn:#ffd166}
@@ -31,9 +31,13 @@ th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space
 .star{background:none;border:0;color:var(--mut);font-size:18px;padding:2px 6px}.star.on{color:var(--warn)}
 .note{color:var(--mut);line-height:1.6;margin-top:18px}.err{color:var(--bad)}
 @media(max-width:900px){.hide{display:none}th,td{padding:10px 8px}td.why{min-width:150px}}
+@media(max-width:640px){header{padding:28px 16px 4px}.sub{font-size:16px}.stats{grid-template-columns:1fr 1fr;padding:0 16px;gap:10px}.stat{padding:14px}.stat b{font-size:19px}main{padding:6px 16px 44px}.controls{position:sticky;top:0;background:#07110dee;backdrop-filter:blur(8px);padding:10px 0;z-index:5}input,select,button{font-size:16px;padding:11px}td.why{min-width:170px}.sig{padding:14px}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:#fff;color:#111}.controls,button{display:none}table,.stat,.sig,.regime{border-color:#ccc;background:#fff}}
 </style></head><body>
 <header><span class="badge">CoinGecko API × Solana · Long Tail Hackathon</span>
-<h1>Find Solana’s <em>long tail</em> before the crowd.</h1>
+<h1>Read the regime. <em>Then</em> size the long tail.</h1>
 <p class="sub">Not another price table. LongTail Radar reads 100 Solana-ecosystem markets live, scores each token with outlier-proof percentile math, names the market regime, and explains <b>why</b> every signal fired — so attention forming is visible before it becomes consensus.</p></header>
 <section class="stats">
 <div class="stat"><span>Tokens scanned</span><b id="sCount">—</b></div>
@@ -45,7 +49,7 @@ th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space
 </section>
 <main>
 <section class="regime" aria-live="polite"><h2 id="regimeTitle">Reading the market regime…</h2><p id="regimeBody">Breadth, median momentum and long-tail relative strength are computed from the live CoinGecko scan as soon as it loads.</p></section>
-<section class="signals" id="signalCards"></section>
+<section class="signals" id="signalCards"></section><section class="regime" id="context"><h2>Global context — is Solana leading or lagging?</h2><p id="contextBody">Loading CoinGecko global market + trending search…</p></section><section class="regime" id="detail" hidden></section>
 <div class="controls">
 <input id="q" type="search" placeholder="Search token or symbol…">
 <select id="sort"><option value="score">Sort: Radar score</option><option value="volume">Sort: 24h volume</option><option value="change">Sort: 24h momentum</option><option value="turnover">Sort: Turnover (vol/mcap)</option><option value="mcap">Sort: Market cap</option></select>
@@ -56,7 +60,7 @@ th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space
 </div>
 <div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>Price</th><th>1h</th><th>24h</th><th class="hide">7d</th><th class="hide">7d sparkline</th><th>24h volume</th><th class="hide">Turnover</th><th>Score</th><th>Why it fired</th></tr></thead>
 <tbody id="rows"><tr><td colspan="10">Loading live CoinGecko data…</td></tr></tbody></table></div>
-<h2 style="margin:34px 0 6px">Position sizer — risk first, size second</h2>
+<h2 style="margin:34px 0 6px">Decision log — every call repriced</h2><p class="note" style="margin-top:0">Save a decision from the sizer and the radar reprices it on every visit: entry price, current price, P/L %. Wins and losses both stay visible — no fabricated track record.</p><div id="decisions" class="note">No decisions saved yet.</div><h2 style="margin:34px 0 6px">Position sizer — risk first, size second</h2>
 <p class="note" style="margin-top:0">The track lens is simple: numbers right, risk visible. Pick a token from the scan, set capital and risk per trade; the sizer caps the position by both your risk budget and a liquidity ceiling (never more than 2% of 24h volume), and shows which constraint binds.</p>
 <div class="controls">
 <select id="szToken"></select>
@@ -133,7 +137,7 @@ function visible(){
 function render(){
  const rows=visible();
  $('rows').innerHTML=rows.slice(0,60).map(r=>{const c=r.price_change_percentage_24h||0;return `<tr>
- <td><div class="coin"><button class="star ${watch.has(r.id)?'on':''}" data-star="${r.id}" title="Watchlist" aria-label="Toggle watchlist">★</button><img src="${r.image}" alt=""><div><b>${r.name}</b> <span class="sym">${r.symbol}</span><div class="sym">rank #${r.market_cap_rank??'—'} · mcap ${fmt$(r.market_cap)}</div></div></div></td>
+ <td><div class="coin" data-detail="${r.id}" style="cursor:pointer" title="Open token dossier"><button class="star ${watch.has(r.id)?'on':''}" data-star="${r.id}" title="Watchlist" aria-label="Toggle watchlist">★</button><img src="${r.image}" alt=""><div><b>${r.name}</b> <span class="sym">${r.symbol}</span><div class="sym">rank #${r.market_cap_rank??'—'} · mcap ${fmt$(r.market_cap)}</div></div></div></td>
  <td>${fmtP(r.current_price)}</td>
  <td class="${(r.price_change_percentage_1h_in_currency||0)>=0?'up':'down'}">${pct(r.price_change_percentage_1h_in_currency)}</td>
  <td class="${c>=0?'up':'down'}">${pct(c)}</td>
@@ -142,7 +146,7 @@ function render(){
  <td class="hide">${(100*r._turn).toFixed(1)}%</td>
  <td><span class="score">${r._score}</span></td>
  <td class="why">${chip(r._signal)}${r._why.join(' · ')}</td></tr>`}).join('')||'<tr><td colspan="10">No tokens match. Clear a filter or star tokens to build your watchlist.</td></tr>';
- document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const id=b.dataset.star;watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('ltr-watch',JSON.stringify([...watch]));render()});
+ document.querySelectorAll('[data-detail]').forEach(d=>d.onclick=e=>{if(e.target.closest('[data-star]'))return;showDetail(d.dataset.detail)});document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{const id=b.dataset.star;watch.has(id)?watch.delete(id):watch.add(id);localStorage.setItem('ltr-watch',JSON.stringify([...watch]));render()});
 }
 function regime(){
  const ch=CLEAN.map(r=>r.price_change_percentage_24h||0).sort((a,b)=>a-b);
@@ -162,6 +166,19 @@ function regime(){
   pick('Highest radar score overall',r=>true)+
   pick('Biggest risk flag',r=>r._signal==='Overheated — risk'||r._signal==='Capitulation watch');
 }
+function bigChart(r){const a=r.sparkline_in_7d&&r.sparkline_in_7d.price;if(!a||a.length<2)return '<p class="note">7-day history unavailable for this token — coverage reduced.</p>';const W=900,H=180,mn=Math.min(...a),mx=Math.max(...a),rg=(mx-mn)||1;const pts=a.map((v,i)=>((i/(a.length-1))*W).toFixed(1)+','+(H-10-((v-mn)/rg)*(H-20)).toFixed(1)).join(' ');const col=a[a.length-1]>=a[0]?'#14f195':'#ff7a7a';return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#0a1811;border:1px solid var(--line);border-radius:12px" role="img" aria-label="7 day price history"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5"/></svg><p class="note">7-day price history (CoinGecko sparkline, hourly) · low ${fmtP(mn)} · high ${fmtP(mx)} · now ${fmtP(a[a.length-1])}</p>`}
+function coverage(r){const f=['current_price','market_cap','total_volume','price_change_percentage_1h_in_currency','price_change_percentage_24h','price_change_percentage_7d_in_currency','ath_change_percentage','fully_diluted_valuation','circulating_supply'];const ok=f.filter(k=>r[k]!=null).length+(r.sparkline_in_7d&&r.sparkline_in_7d.price?1:0);return Math.round(100*ok/10)}
+function riskGrade(r){let g=0;if(r._turn<.02)g+=2;else if(r._turn<.08)g+=1;if(Math.abs(r.price_change_percentage_24h||0)>20)g+=2;else if(Math.abs(r.price_change_percentage_24h||0)>10)g+=1;if((r.market_cap||0)<5e7)g+=1;if(r._extreme)g+=2;return g>=5?'HIGH':g>=3?'ELEVATED':g>=1?'MODERATE':'LOWER'}
+function sparkStats(r){const a=r.sparkline_in_7d&&r.sparkline_in_7d.price;if(!a||a.length<2)return{vol:null,dd:null};let peak=a[0],dd=0;const rets=[];for(let i=1;i<a.length;i++){peak=Math.max(peak,a[i]);dd=Math.min(dd,(a[i]/peak-1)*100);if(a[i-1]>0)rets.push(Math.log(a[i]/a[i-1]))}const m=rets.reduce((x,y)=>x+y,0)/rets.length;const sd=Math.sqrt(rets.reduce((x,y)=>x+(y-m)**2,0)/rets.length);return{vol:sd*100*Math.sqrt(24),dd}}
+function bar(label,v,w){return `<div style="display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:6px 0"><span>${label} (${w}%)</span><span style="background:#163024;border-radius:99px;height:10px"><span style="display:block;height:10px;border-radius:99px;background:var(--acc);width:${Math.round(v*100)}%"></span></span><b>${Math.round(v*100)}th %ile</b></div>`}
+function showDetail(id){const r=CLEAN.find(x=>x.id===id);if(!r)return;const st=sparkStats(r);const ath=r.ath_change_percentage;const fdv=r.fully_diluted_valuation;const circ=r.circulating_supply&&r.total_supply?100*r.circulating_supply/r.total_supply:null;const exitDays=r.total_volume?((r.market_cap*.01)/r.total_volume):null;
+$('detail').hidden=false;$('detail').innerHTML=`<h2>Token dossier — ${r.name} <span class="sym">${r.symbol}</span> · score ${r._score} · risk ${riskGrade(r)} · data coverage ${coverage(r)}%</h2>
+<p>${chip(r._signal)}${r._why.join(' · ')}</p>
+${bigChart(r)}${bar('Liquidity turnover',r._p.turn,35)}${bar('24h momentum',r._p.mom,25)}${bar('1h acceleration',r._p.acc,15)}${bar('Market-cap depth',r._p.dep,15)}${bar('7d trend',r._p.trend,10)}
+<p>Price ${fmtP(r.current_price)} · mcap ${fmt$(r.market_cap)} · FDV ${fmt$(fdv)} · 24h volume ${fmt$(r.total_volume)} · turnover ${(100*r._turn).toFixed(1)}% · distance from ATH ${ath==null?'—':pct(ath)} · circulating ${circ==null?'—':circ.toFixed(0)+'% of total'} · 7d realised vol ≈ ${st.vol==null?'—':st.vol.toFixed(1)+'% daily'} · 7d max drawdown ${st.dd==null?'—':st.dd.toFixed(1)+'%'} · selling 1% of mcap ≈ ${exitDays==null?'—':exitDays.toFixed(2)+' days of volume'}.</p>
+<p class="note">Every number above comes from the same live CoinGecko markets payload — no black box. Score percentiles are relative to the 100 scanned Solana markets. Not financial advice.</p>`;
+$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+async function context(){try{const [g,t]=await Promise.all([fetch('https://api.coingecko.com/api/v3/global').then(r=>r.ok?r.json():null),fetch('https://api.coingecko.com/api/v3/search/trending').then(r=>r.ok?r.json():null)]);const d=g&&g.data;const trend=t&&t.coins?t.coins.slice(0,7).map(x=>x.item.symbol).join(' · '):'—';if(!d)throw 0;$('contextBody').innerHTML=`Global crypto mcap <b>${fmt$(d.total_market_cap.usd)}</b> (${pct(d.market_cap_change_percentage_24h_usd)} 24h) · BTC dominance ${d.market_cap_percentage.btc.toFixed(1)}% · ETH ${d.market_cap_percentage.eth.toFixed(1)}% · active cryptocurrencies ${d.active_cryptocurrencies.toLocaleString('en')}. CoinGecko trending searches now: <b>${trend}</b>. Read the Solana regime above against this global tape — rotation into the long tail means more when global breadth confirms it.`}catch(e){$('contextBody').textContent='Global context temporarily rate-limited; the Solana scan below remains live via proxy/snapshot.'}}
 async function load(){
  $('status').textContent='Fetching live CoinGecko data…';
  try{
@@ -185,10 +202,10 @@ async function load(){
 $('refresh').addEventListener('click',load);
 $('csv').addEventListener('click',()=>{
  const rows=visible().slice(0,60);
- const csv='name,symbol,rank,price_usd,change_1h_pct,change_24h_pct,change_7d_pct,market_cap_usd,volume_24h_usd,turnover_pct,radar_score,signal,why\n'+rows.map(r=>[r.name,r.symbol,r.market_cap_rank,r.current_price,r.price_change_percentage_1h_in_currency??'',r.price_change_percentage_24h,r.price_change_percentage_7d_in_currency??'',r.market_cap,r.total_volume,(100*r._turn).toFixed(2),r._score,'"'+r._signal+'"','"'+r._why.join('; ').replace(/"/g,'""')+'"'].join(',')).join('\n');
+ const csv='name,symbol,rank,price_usd,change_1h_pct,change_24h_pct,change_7d_pct,market_cap_usd,volume_24h_usd,turnover_pct,radar_score,risk_grade,ath_distance_pct,fdv_usd,signal,why\n'+rows.map(r=>[r.name,r.symbol,r.market_cap_rank,r.current_price,r.price_change_percentage_1h_in_currency??'',r.price_change_percentage_24h,r.price_change_percentage_7d_in_currency??'',r.market_cap,r.total_volume,(100*r._turn).toFixed(2),r._score,riskGrade(r),r.ath_change_percentage??'',r.fully_diluted_valuation??'','"'+r._signal+'"','"'+r._why.join('; ').replace(/"/g,'""')+'"'].join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='longtail-radar-shortlist.csv';a.click();URL.revokeObjectURL(a.href);
 });
-load();
+load();context();
 async function solanaStrip(){
  try{
   const rpc=async(method,params=[])=>{const r=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!r.ok)throw new Error('rpc '+r.status);const j=await r.json();if(j.error)throw new Error('rpc error');return j.result};
@@ -217,12 +234,14 @@ async function pools(kind){
    <td class="why">${risk}</td></tr>`}).join('')||'<tr><td colspan="9">No pools returned.</td></tr>';
  }catch(e){$('pools').innerHTML='<tr><td colspan="9" class="err">Onchain pools temporarily unavailable ('+e.message+').</td></tr>'}
 }
+const decisions=JSON.parse(localStorage.getItem('ltr-decisions')||'[]');
+function renderDecisions(){const el=$('decisions');if(!decisions.length){el.textContent='No decisions saved yet — size a position below, then save the decision.';return}el.innerHTML=decisions.slice(-8).reverse().map(d=>{const cur=CLEAN.find(x=>x.id===d.id);const pl=cur&&d.price?((cur.current_price/d.price-1)*100):null;return `<div>${new Date(d.ts).toLocaleString()} · <b>${d.name}</b> score ${d.score} · ${d.signal} · size ${fmt$(d.size)} @ ${fmtP(d.price)} → now ${cur?fmtP(cur.current_price):'—'} · <b class="${pl>=0?'up':'down'}">${pl==null?'—':pct(pl)}</b></div>`}).join('')}
 function fillSizer(){$('szToken').innerHTML=[...CLEAN].sort((a,b)=>b._score-a._score).slice(0,40).map(r=>`<option value="${r.id}">${r.name} (${r.symbol.toUpperCase()}) · score ${r._score}</option>`).join('')}
-const _regime=regime;regime=function(){_regime();fillSizer()};
+const _regime=regime;regime=function(){_regime();fillSizer();renderDecisions()};
 $('szGo').onclick=()=>{const r=CLEAN.find(x=>x.id===$('szToken').value);if(!r)return;
  const cap=parseFloat($('szCap').value)||0,risk=parseFloat($('szRisk').value)||0,stop=parseFloat($('szStop').value)||15;
  const riskBudget=cap*risk/100, byRisk=stop>0?riskBudget/(stop/100):0, liqCap=(r.total_volume||0)*0.02;
  const size=Math.min(byRisk,liqCap), bind=byRisk<=liqCap?'your risk budget':'the liquidity ceiling (2% of 24h volume)';
- $('szOut').innerHTML=`<b>${r.name}</b> · signal ${r._signal} · score ${r._score}. Risk budget <b>${fmt$(riskBudget)}</b> with a ${stop}% stop allows ${fmt$(byRisk)}; liquidity ceiling is ${fmt$(liqCap)}. <b>Suggested max position: ${fmt$(size)}</b> (${cap?((100*size/cap).toFixed(1)):'—'}% of capital), bound by ${bind}. ${r._extreme?'⚠ This token carries the extreme-move risk penalty — consider halving size.':''} Paper sizing only, not financial advice.`};
+ $('szOut').innerHTML=`<b>${r.name}</b> · signal ${r._signal} · score ${r._score}. Risk budget <b>${fmt$(riskBudget)}</b> with a ${stop}% stop allows ${fmt$(byRisk)}; liquidity ceiling is ${fmt$(liqCap)}. <b>Suggested max position: ${fmt$(size)}</b> (${cap?((100*size/cap).toFixed(1)):'—'}% of capital), bound by ${bind}. ${r._extreme?'⚠ This token carries the extreme-move risk penalty — consider halving size.':''} Paper sizing only, not financial advice. <button id='saveDec' class='ghost'>Save decision to log</button>`;const b=$('saveDec');if(b)b.onclick=()=>{decisions.push({ts:Date.now(),id:r.id,name:r.name,score:r._score,signal:r._signal,price:r.current_price,size});localStorage.setItem('ltr-decisions',JSON.stringify(decisions));renderDecisions()}};
 $('poolTrend').onclick=()=>pools('trending');$('poolNew').onclick=()=>pools('new');pools('trending');
 </script></body></html>

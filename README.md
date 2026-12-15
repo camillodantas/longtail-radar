@@ -27,7 +27,7 @@ long-tail vs majors relative strength), **explained signals** per token
 risk, Capitulation watch) with plain-language reasons, 1h/24h/7d changes,
 7-day sparklines, a watchlist, CSV shortlist export, and an **onchain layer**
 of Solana DEX trending/new pools (CoinGecko onchain data via GeckoTerminal)
-with liquidity and thin-liquidity risk flags. Stablecoins, wrapped assets
+with liquidity and thin-liquidity risk flags. Clicking any token opens a **token dossier**: percentile score breakdown, risk grade, ATH distance, FDV, circulating supply, 7-day realised volatility and max drawdown computed from the sparkline, and exit liquidity. A global-context strip adds CoinGecko `/global` and `/search/trending` so the Solana regime is read against the global tape. Stablecoins, wrapped assets
 and zero-market-cap listings are excluded from the ranking.
 
 ## How CoinGecko API is used

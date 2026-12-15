@@ -62,3 +62,7 @@
 - [x] Mobile app-first: bottom app nav (Brief/Scan/Exit/Wallet/Beyond), safe-area insets, 52px targets, PWA manifest, standalone display
 - [x] Bug fixes: attention-arbitrage duplicate append on refresh, CSV name quoting, keyboard "/" search
 - [x] Deployed direct-upload WITH _worker.js attached (deployment b1873bc6); production verified home 200 v7 markers, /api/markets JSON worker alive, manifest 200. Lesson: deploy.py alone drops worker — attach _worker.js part.
+
+## Compilado final (~18:10 BRT)
+- [x] 28 pedidos do Camillo compilados e verificados item a item: COMPILADO-PEDIDOS-CAMILLO.md
+- [x] Polimento: scroll-margin âncoras, respiro bottom-nav mobile, FAQ alvo 44px, manifest branco/azul identidade

@@ -20,3 +20,5 @@ Update v7: exit simulator (what you actually receive selling 25/50/100%, price i
 Help center: searchable in-app FAQ covering every feature, number and limit (score math, signals, regime, alerts, exit simulator, sizer, beta, checklist, wallet safety, privacy, data sources, snapshot fallback, mobile/PWA, business model, not-financial-advice).
 Update v7.2: RWA radar (/rwas/markets, CoinGecko newest family) and public-treasury corporate bid (/companies/public_treasury) — fourteen CoinGecko surfaces. Fear & Greed field corrected. Mobile sticky-overlap fixed from real-user screenshot.
 Design: Camillo identity light mode — white background, blue elements, navy text. Performance/a11y/security pass: lazy token images with dimensions, aria labels on all controls, security headers, mobile-first UX with bottom app navigation.
+
+Final compile: all 28 owner requests verified item-by-item in-product (regime, 14 CoinGecko surfaces, daily workspace, exit simulator, help center, mobile app-first light-blue identity). Judge the live app.

@@ -93,6 +93,10 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{overflow-x:clip}i
  h2{scroll-margin-top:16px}section[id]{scroll-margin-top:16px}
 }
 @media(display-mode:standalone){.badge{display:none}}
+
+/* Final compile pass — anchor offset, bottom-nav clearance, FAQ touch */
+section[id]{scroll-margin-top:88px}summary{min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}footer{padding-bottom:24px}}
 </style></head><body>
 <header><nav class="topnav"><a class="brand" href="#" aria-label="LongTail Radar home"><svg width="44" height="44" viewBox="0 0 48 48" role="img" aria-label="LongTail Radar logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b5ed7"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="none" stroke="url(#lg)" stroke-width="2.5" opacity=".45"/><circle cx="24" cy="24" r="13" fill="none" stroke="url(#lg)" stroke-width="2.5" opacity=".7"/><path d="M24 24 L39 12 A21 21 0 0 1 43 24 Z" fill="url(#lg)" opacity=".28"/><path d="M8 34 Q20 34 27 25 T42 10" fill="none" stroke="url(#lg)" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="10" r="3.5" fill="#0b5ed7"/><circle cx="24" cy="24" r="3" fill="#0a1f44"/></svg><span><b>LongTail</b> Radar<small>SOLANA MARKET-REGIME ENGINE</small></span></a><button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button><span class="navlinks" id="navlinks"><a href="#daily">Daily workspace</a><a href="#exit">Exit simulator</a><a href="#changed">What changed</a><a href="#rows">Scan</a><a href="https://github.com/camillodantas/longtail-radar">GitHub</a></span></nav><span class="badge">CoinGecko API × Solana · Long Tail Hackathon</span>
 <h1>Read the regime. <em>Then</em> size the long tail.</h1>

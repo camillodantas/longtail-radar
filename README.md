@@ -46,8 +46,17 @@ and zero-market-cap listings are excluded from the ranking.
   live and fail-silent: `/coins/categories` sector rotation,
   `/derivatives/exchanges` leverage weather (open-interest concentration),
   `/global/decentralized_finance_defi` DeFi dominance, and
-  `/exchange_rates` BRL lens (SOL and sizer numbers in reais) — nine
-  CoinGecko surfaces in one product.
+  `/exchange_rates` BRL lens (SOL and sizer numbers in reais),
+  `/coins/{id}/tickers` where-to-trade with trust scores and venue spread,
+  `/coins/{id}/market_chart` 30-day history, `/coins/{id}` categories /
+  community / developer data, and `/derivatives` SOL funding weather —
+  twelve CoinGecko surfaces in one product.
+- Unmet user requests shipped: exit simulator (realizable value at
+  25/50/100% exit, price impact, days-to-exit), what-changed-since-last-
+  visit diff, beta/correlation vs SOL, transparent pre-buy risk checklist
+  (organic-volume plausibility, dilution; unverified items labeled, never
+  faked). Mobile app-first: bottom app navigation, safe-area insets, PWA
+  manifest, 100% responsive with hamburger menu.
 - The key is never committed and never reaches the browser. CoinGecko is
   attributed in the UI wherever its data is shown.
 

@@ -55,3 +55,10 @@
 - [x] Real user complaints researched: DexScreener alert in pool-token terms removed (Play review 18 Nov 2026), clear-all-alerts missing, PnL panel requested — implemented SOL-pair + BRL alerts via /exchange_rates and one-click clear triggered/all
 - [x] CoinGecko sweep (site/API status/social): Solana Wallet Tracking announced 14/12 → read-only wallet tracker implemented (public RPC + CoinGecko SOL price, no connection/signature); Fear & Greed from /global; wallet PnL/megafilter/holders are Analyst-gated (401 keyless, verified) — activate with secret
 - [x] Deployed via wrangler (worker compiled, deployment 5d8549a6), production verified: burger/pair-terms/wallet/Fear&Greed present, /api/markets 200 JSON
+
+## v7 deep pass (~18:05 BRT)
+- [x] Unmet-request research: exit simulator (realizable value 25/50/100%, impact, days-to-exit), organic-attention/wash plausibility flag, transparent pre-buy risk checklist (unverified items labeled), what-changed-since-last-visit diff, beta/correlation vs SOL, dilution FDV/mcap warning
+- [x] New CoinGecko surfaces live-tested 200 keyless: /coins/{id}/tickers (where-to-trade, trust, venue spread), /coins/{id}/market_chart 30d, /coins/{id} categories/community/developer, /derivatives SOL funding weather — twelve surfaces total
+- [x] Mobile app-first: bottom app nav (Brief/Scan/Exit/Wallet/Beyond), safe-area insets, 52px targets, PWA manifest, standalone display
+- [x] Bug fixes: attention-arbitrage duplicate append on refresh, CSV name quoting, keyboard "/" search
+- [x] Deployed direct-upload WITH _worker.js attached (deployment b1873bc6); production verified home 200 v7 markers, /api/markets JSON worker alive, manifest 200. Lesson: deploy.py alone drops worker — attach _worker.js part.

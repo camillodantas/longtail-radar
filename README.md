@@ -41,6 +41,13 @@ and zero-market-cap listings are excluded from the ranking.
 - With `COINGECKO_API_KEY` set as a Pages secret, the proxy calls the Pro
   API (`pro-api.coingecko.com`, `x-cg-pro-api-key` header) — the Analyst
   plan claimed for the hackathon. Without it, the public API is used.
+- Borrowed strategies from real API users (exchanges/wallets discovery,
+  compliance/treasury auditable pricing, AI-agent grounding), implemented
+  live and fail-silent: `/coins/categories` sector rotation,
+  `/derivatives/exchanges` leverage weather (open-interest concentration),
+  `/global/decentralized_finance_defi` DeFi dominance, and
+  `/exchange_rates` BRL lens (SOL and sizer numbers in reais) — nine
+  CoinGecko surfaces in one product.
 - The key is never committed and never reaches the browser. CoinGecko is
   attributed in the UI wherever its data is shown.
 

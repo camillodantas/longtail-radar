@@ -31,3 +31,20 @@
 - [x] Token dossier on click: score percentile breakdown bars, risk grade, ATH distance, FDV, circulating %, 7d realised volatility + max drawdown from sparkline, exit-liquidity (1% mcap in days of volume)
 - [x] Global context strip: CoinGecko /global (mcap, BTC/ETH dominance) + /search/trending, fail-silent
 - [x] CSV enriched with risk grade, ATH distance, FDV
+
+## v4 daily workspace + UX (15 Dec ~17:45 BRT)
+- [x] Daily brief 60s, presets (quiet/breakout/micro/watchlist), price+score alerts w/ browser notifications, compare up to 3, manual holdings P/L, workspace JSON export, share-link filters — all local, no account/wallet
+- [x] Logo SVG (radar sweep + long-tail curve), favicon, OG tags, top nav, footer, hover/focus/reduced-motion/print, mobile sticky controls
+- [x] Business model stated in-product: free habit loop → Pro sync/alert delivery/API, never signals
+- Market read: DexScreener/Birdeye own raw DEX tables+alerts; CoinGecko/Birdeye own data; nobody leads with regime + explained signals + decision accountability for Solana long tail — that is the wedge.
+
+## Final pass (~17:43 BRT)
+- [x] CRITICAL FIX: /api/markets in production was returning HTML (direct-upload deploy had dropped the Pages Function). Restored as advanced-mode worker public/_worker.js; verified JSON + x-data-source/x-coingecko-plan headers on radar.camillodantas.com, home HTTP 200.
+- [x] v4 pushed to GitHub repo (was v3).
+- [x] Final submission text consolidated in EDIT-SUBMISSION-TEXT.md.
+- Honest gaps: Analyst key not a Pages secret yet (public plan + snapshot fallback; Pro auto-activates with secret); demo link temporary (expires 17/12); victory not guaranteed (~749 submissions, judging 22/12); received R$ 0.
+
+## v5 borrowed-strategies pass (~17:50 BRT)
+- [x] Researched real CoinGecko API users: exchanges/wallets discovery+metadata (Coinbase/MetaMask/Phantom), engagement (Kraken), compliance/tax/treasury auditable pricing, AI agents anti-hallucination
+- [x] Implemented live, fail-silent: /coins/categories sector rotation (>$100M, noise-filtered), /derivatives/exchanges leverage weather (OI concentration), /global/decentralized_finance_defi DeFi dominance, /exchange_rates BRL lens (SOL in reais, USD/BRL)
+- [x] Showcase updated five → nine surfaces; JS syntax validated

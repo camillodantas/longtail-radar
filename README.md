@@ -39,8 +39,9 @@ and zero-market-cap listings are excluded from the ranking.
   called through a server-side Cloudflare Pages Function proxy
   (`functions/api/markets.js`).
 - With `COINGECKO_API_KEY` set as a Pages secret, the proxy calls the Pro
-  API (`pro-api.coingecko.com`, `x-cg-pro-api-key` header) — the Analyst
-  plan claimed for the hackathon. Without it, the public API is used.
+  API (`pro-api.coingecko.com`, `x-cg-pro-api-key` header) — only if that secret is configured — it is not currently configured in
+  production, so the live app runs on the public API. Without it, the
+  public API is used.
 - Borrowed strategies from real API users (exchanges/wallets discovery,
   compliance/treasury auditable pricing, AI-agent grounding), implemented
   live and fail-silent: `/coins/categories` sector rotation,
@@ -120,3 +121,21 @@ Action queue, holdings stress test, universal CoinGecko search, API surface moni
 
 ## v9 — Future desk
 Concentration HHI, weighted alpha vs SOL (7d), liquidity runway at 2% of daily volume, copyable attributed brief, and reference architecture for CoinGecko integrators. Market read: DexScreener/Birdeye own raw DEX tables, CoinGecko owns verified aggregated data; LongTail Radar is the decision layer — regime, sizing, exit, stress and accountability.
+
+## Footer menu (final)
+Footer navigation with a prominent Back to top plus Brief/Scan/Exit/Wallet/Help, 48px touch targets, full-width on mobile — no overlap with the bottom app navigation.
+
+## Demo
+84-second walkthrough, hosted permanently on the product domain (no expiring
+link): https://radar.camillodantas.com/demo.mp4 — also embedded in the
+in-app Judge tour. Live app: https://radar.camillodantas.com
+
+## Predictive hardening (final, pre-deadline)
+Failure-mode pass for judging day: snapshot fallback is labelled with its
+exact capture date and age (never presented as current), demo is permanent
+on-domain, every client and upstream request has a timeout so no panel can
+hang, Solana RPC has a fallback endpoint, corrupt/legacy localStorage can
+never blank the app, fallback responses are negative-cached 60s so repeated
+clicks cannot hammer a rate-limited upstream, the tab auto-refreshes every
+5 minutes while visible, and a network-first service worker makes the PWA
+installable with an offline shell (API responses are never SW-cached).

@@ -6,3 +6,9 @@
   Cache-Control: public, max-age=300
 /api/*
   Cache-Control: no-store
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache

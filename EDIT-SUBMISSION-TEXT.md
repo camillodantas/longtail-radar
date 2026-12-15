@@ -26,3 +26,5 @@ Final compile: all 28 owner requests verified item-by-item in-product (regime, 1
 Update v8: Command center — action queue (triggered alerts, stressed holdings, watchlist movers), holdings stress test SOL -10/-20/-35% via 7-day beta, universal CoinGecko /search, API surface live monitor. Fifteen CoinGecko surfaces.
 
 Update v9: Future desk — portfolio concentration (HHI), weighted alpha vs SOL, liquidity runway at 2% of daily volume, copyable attributed daily brief, and a reference architecture for CoinGecko integrators (discover → contextualise → verify onchain → decide → account). Positioning vs DexScreener/Birdeye raw tables: the decision layer for capital allocation. Live app is v9 — judge the live app.
+
+Update v10: Judge tour — 90-second guided path mapped to official criteria (usefulness, CoinGecko data at work, execution, Solana integration, design/demo) with transparent methodology. Live app is v10 — judge the live app.

@@ -85,3 +85,16 @@ the regime engine, explained signals, position sizer and onchain pools.
 ## Team
 
 Camillo Dantas — X: @dantascamillo
+
+## Daily workspace (v4)
+
+A 60-second morning routine, all local — no account, no wallet: daily
+brief, saved-screen presets, price/score alerts with browser
+notifications, compare up to 3 finalists, private manual holdings with
+live P/L, workspace JSON export and shareable filter links. Business
+model: free brief + alerts build the habit; Pro would sell saved-screen
+sync, Telegram/Discord alert delivery and API access — never signals,
+never guaranteed returns. Production serves `/api/markets` through an
+advanced-mode Pages worker (`public/_worker.js`, same logic as
+`functions/api/markets.js`): live CoinGecko first, real snapshot
+fallback under rate limits, plan/source exposed in response headers.

@@ -37,6 +37,12 @@ export default {
   } });
 
     }
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    const out = new Response(assetRes.body, assetRes);
+    out.headers.set("x-content-type-options","nosniff");
+    out.headers.set("referrer-policy","strict-origin-when-cross-origin");
+    out.headers.set("x-frame-options","SAMEORIGIN");
+    out.headers.set("permissions-policy","camera=(), microphone=(), geolocation=()");
+    return out;
   }
 };

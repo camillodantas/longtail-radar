@@ -22,3 +22,5 @@ Update v7.2: RWA radar (/rwas/markets, CoinGecko newest family) and public-treas
 Design: Camillo identity light mode — white background, blue elements, navy text. Performance/a11y/security pass: lazy token images with dimensions, aria labels on all controls, security headers, mobile-first UX with bottom app navigation.
 
 Final compile: all 28 owner requests verified item-by-item in-product (regime, 14 CoinGecko surfaces, daily workspace, exit simulator, help center, mobile app-first light-blue identity). Judge the live app.
+
+Update v8: Command center — action queue (triggered alerts, stressed holdings, watchlist movers), holdings stress test SOL -10/-20/-35% via 7-day beta, universal CoinGecko /search, API surface live monitor. Fifteen CoinGecko surfaces.

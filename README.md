@@ -114,3 +114,6 @@ never guaranteed returns. Production serves `/api/markets` through an
 advanced-mode Pages worker (`public/_worker.js`, same logic as
 `functions/api/markets.js`): live CoinGecko first, real snapshot
 fallback under rate limits, plan/source exposed in response headers.
+
+## Command center (v8)
+Action queue, holdings stress test, universal CoinGecko search, API surface monitor — fifteen CoinGecko surfaces in one product.

@@ -74,8 +74,13 @@ No build step and no dependencies — static HTML plus one Pages Function.
 
 ## Screenshots
 
-Screenshots of the live app (full table, long-tail filter, micro-cap filter,
-score formula) are in `docs/` in the submission repo.
+![Top turnover](docs/screenshot-turnover.svg)
+![Long tail only](docs/screenshot-longtail.svg)
+![Micro caps](docs/screenshot-microcap.svg)
+
+Data cards rendered from a real CoinGecko snapshot captured 15 Dec 2026;
+the live app at https://radar.camillodantas.com shows current values,
+the regime engine, explained signals, position sizer and onchain pools.
 
 ## Team
 

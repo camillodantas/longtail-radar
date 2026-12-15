@@ -56,6 +56,15 @@ th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space
 </div>
 <div style="overflow-x:auto"><table><thead><tr><th>Token</th><th>Price</th><th>1h</th><th>24h</th><th class="hide">7d</th><th class="hide">7d sparkline</th><th>24h volume</th><th class="hide">Turnover</th><th>Score</th><th>Why it fired</th></tr></thead>
 <tbody id="rows"><tr><td colspan="10">Loading live CoinGecko data…</td></tr></tbody></table></div>
+<h2 style="margin:34px 0 6px">Position sizer — risk first, size second</h2>
+<p class="note" style="margin-top:0">The track lens is simple: numbers right, risk visible. Pick a token from the scan, set capital and risk per trade; the sizer caps the position by both your risk budget and a liquidity ceiling (never more than 2% of 24h volume), and shows which constraint binds.</p>
+<div class="controls">
+<select id="szToken"></select>
+<input id="szCap" type="number" value="10000" min="0" style="flex:0 1 160px" aria-label="Capital USD">
+<input id="szRisk" type="number" value="1" min="0" step="0.25" style="flex:0 1 130px" aria-label="Risk percent">
+<input id="szStop" type="number" value="15" min="1" style="flex:0 1 130px" aria-label="Stop distance percent">
+<button id="szGo">Size position</button></div>
+<p class="note" id="szOut">Capital $ · risk % per trade · stop distance % — then Size position.</p>
 <h2 style="margin:34px 0 6px">Onchain radar — Solana DEX pools</h2>
 <p class="note" style="margin-top:0">The long tail lives onchain before it reaches a listing page. Trending and newly created Solana pools from CoinGecko’s onchain DEX data (GeckoTerminal), with liquidity and transaction counts — and an explicit thin-liquidity risk flag instead of hype.</p>
 <div class="controls"><button id="poolTrend">Trending pools</button><button id="poolNew" class="ghost">New pools</button></div>
@@ -208,5 +217,12 @@ async function pools(kind){
    <td class="why">${risk}</td></tr>`}).join('')||'<tr><td colspan="9">No pools returned.</td></tr>';
  }catch(e){$('pools').innerHTML='<tr><td colspan="9" class="err">Onchain pools temporarily unavailable ('+e.message+').</td></tr>'}
 }
+function fillSizer(){$('szToken').innerHTML=[...CLEAN].sort((a,b)=>b._score-a._score).slice(0,40).map(r=>`<option value="${r.id}">${r.name} (${r.symbol.toUpperCase()}) · score ${r._score}</option>`).join('')}
+const _regime=regime;regime=function(){_regime();fillSizer()};
+$('szGo').onclick=()=>{const r=CLEAN.find(x=>x.id===$('szToken').value);if(!r)return;
+ const cap=parseFloat($('szCap').value)||0,risk=parseFloat($('szRisk').value)||0,stop=parseFloat($('szStop').value)||15;
+ const riskBudget=cap*risk/100, byRisk=stop>0?riskBudget/(stop/100):0, liqCap=(r.total_volume||0)*0.02;
+ const size=Math.min(byRisk,liqCap), bind=byRisk<=liqCap?'your risk budget':'the liquidity ceiling (2% of 24h volume)';
+ $('szOut').innerHTML=`<b>${r.name}</b> · signal ${r._signal} · score ${r._score}. Risk budget <b>${fmt$(riskBudget)}</b> with a ${stop}% stop allows ${fmt$(byRisk)}; liquidity ceiling is ${fmt$(liqCap)}. <b>Suggested max position: ${fmt$(size)}</b> (${cap?((100*size/cap).toFixed(1)):'—'}% of capital), bound by ${bind}. ${r._extreme?'⚠ This token carries the extreme-move risk penalty — consider halving size.':''} Paper sizing only, not financial advice.`};
 $('poolTrend').onclick=()=>pools('trending');$('poolNew').onclick=()=>pools('new');pools('trending');
 </script></body></html>

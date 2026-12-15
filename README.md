@@ -36,8 +36,8 @@ and zero-market-cap listings are excluded from the ranking.
   (`order=volume_desc`, `per_page=100`, `sparkline=true`,
   `price_change_percentage=1h,24h,7d`), plus onchain Solana DEX pools
   (`/networks/solana/trending_pools`, `/new_pools` via GeckoTerminal),
-  called through a server-side Cloudflare Pages Function proxy
-  (`functions/api/markets.js`).
+  called through a server-side Cloudflare Pages advanced-mode worker
+  proxy (`public/_worker.js`).
 - With `COINGECKO_API_KEY` set as a Pages secret, the proxy calls the Pro
   API (`pro-api.coingecko.com`, `x-cg-pro-api-key` header) — only if that secret is configured — it is not currently configured in
   production, so the live app runs on the public API. Without it, the
@@ -76,7 +76,7 @@ and zero-market-cap listings are excluded from the ranking.
 
 ## Setup (run it yourself)
 
-No build step and no dependencies — static HTML plus one Pages Function.
+No build step and no dependencies — static HTML plus one advanced-mode Pages worker (`public/_worker.js`).
 
 1. Clone this repo.
 2. Optional: copy `.env.example` values into your host's secret store.
@@ -121,8 +121,7 @@ live P/L, workspace JSON export and shareable filter links. Business
 model: free brief + alerts build the habit; Pro would sell saved-screen
 sync, Telegram/Discord alert delivery and API access — never signals,
 never guaranteed returns. Production serves `/api/markets` through an
-advanced-mode Pages worker (`public/_worker.js`, same logic as
-`functions/api/markets.js`): live CoinGecko first, real snapshot
+advanced-mode Pages worker (`public/_worker.js`): live CoinGecko first, real snapshot
 fallback under rate limits, plan/source exposed in response headers.
 
 ## Command center (v8)

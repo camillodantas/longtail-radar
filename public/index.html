@@ -31,7 +31,7 @@ th:first-child,td:first-child{text-align:left}td.why{text-align:left;white-space
 .star{background:none;border:0;color:var(--mut);font-size:18px;padding:2px 6px}.star.on{color:var(--warn)}
 .note{color:var(--mut);line-height:1.6;margin-top:18px}.err{color:var(--bad)}
 @media(max-width:900px){.hide{display:none}th,td{padding:10px 8px}td.why{min-width:150px}}
-@media(max-width:640px){header{padding:28px 16px 4px}.sub{font-size:16px}.stats{grid-template-columns:1fr 1fr;padding:0 16px;gap:10px}.stat{padding:14px}.stat b{font-size:19px}main{padding:6px 16px 44px}.controls{position:sticky;top:0;background:#07110dee;backdrop-filter:blur(8px);padding:10px 0;z-index:5}input,select,button{font-size:16px;padding:11px}td.why{min-width:170px}.sig{padding:14px}}
+@media(max-width:640px){header{padding:28px 16px 4px}.sub{font-size:16px}.stats{grid-template-columns:1fr 1fr;padding:0 16px;gap:10px}.stat{padding:14px}.stat b{font-size:19px}main{padding:6px 16px 44px}.controls{position:static;padding:10px 0}input,select,button{font-size:16px;padding:11px}td.why{min-width:170px}.sig{padding:14px}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .topnav{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center;color:var(--txt);text-decoration:none;font-size:21px;letter-spacing:-.02em}.brand b{color:var(--acc)}.brand small{display:block;color:var(--mut);font-size:10px;letter-spacing:.18em;margin-top:2px}.navlinks{display:flex;gap:18px;font-size:14px}.navlinks a{color:var(--mut);text-decoration:none}.navlinks a:hover{color:var(--acc)}
@@ -79,6 +79,7 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{overflow-x:clip}i
 @media(max-width:340px){.stats{grid-template-columns:1fr}.brand small{display:none}h1{font-size:32px}}
 @media(max-height:500px) and (orientation:landscape){.controls{position:static}header{padding-top:16px}.topnav{margin-bottom:16px}}
 /* Mobile app-first UX */
+.controls{position:static!important;z-index:auto}section{position:relative;z-index:1}
 .bottomnav{display:none}
 @media(max-width:760px){
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}

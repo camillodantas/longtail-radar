@@ -51,7 +51,7 @@ and zero-market-cap listings are excluded from the ranking.
   `/coins/{id}/tickers` where-to-trade with trust scores and venue spread,
   `/coins/{id}/market_chart` 30-day history, `/coins/{id}` categories /
   community / developer data, and `/derivatives` SOL funding weather —
-  twelve CoinGecko surfaces in one product.
+  seventeen CoinGecko surfaces in one product.
 - Unmet user requests shipped: exit simulator (realizable value at
   25/50/100% exit, price impact, days-to-exit), what-changed-since-last-
   visit diff, beta/correlation vs SOL, transparent pre-buy risk checklist
@@ -65,6 +65,9 @@ and zero-market-cap listings are excluded from the ranking.
 
 - The entire scanned universe is the Solana ecosystem category; the product
   is a discovery and research surface for Solana long-tail tokens.
+- Onchain Solana DEX trending/new pools via GeckoTerminal, and read-only
+  Solana wallet tracking (paste an address: SOL balance valued with
+  CoinGecko prices, token balances — no wallet connection, no signatures).
 - The header strip reads **live Solana mainnet state** — absolute slot,
   epoch and transactions per second — from a public Solana JSON-RPC
   endpoint (`getEpochInfo`, `getRecentPerformanceSamples`), refreshed every
@@ -79,8 +82,14 @@ No build step and no dependencies — static HTML plus one Pages Function.
 2. Optional: copy `.env.example` values into your host's secret store.
    On Cloudflare Pages: project → Settings → Environment variables →
    add `COINGECKO_API_KEY` (Production). Never commit a real key.
-3. Deploy with Cloudflare Pages, output directory `public/`, with
-   `functions/` at the project root:
+3. Run locally (the advanced-mode worker in `public/_worker.js` serves
+   `/api/*`, so no separate functions directory is needed):
+
+   ```bash
+   npx wrangler pages dev public
+   ```
+
+   Or deploy to Cloudflare Pages with output directory `public/`:
 
    ```bash
    npx wrangler pages deploy public
@@ -91,13 +100,13 @@ No build step and no dependencies — static HTML plus one Pages Function.
 
 ## Screenshots
 
-![Top turnover](docs/screenshot-turnover.svg)
-![Long tail only](docs/screenshot-longtail.svg)
-![Micro caps](docs/screenshot-microcap.svg)
+![Desktop — regime, scan and signals](https://radar.camillodantas.com/screenshots/desktop.png)
+![Mobile app-first — light-blue identity](https://radar.camillodantas.com/screenshots/mobile.png)
+![Demo frame — judge tour](https://radar.camillodantas.com/screenshots/demo.png)
 
-Data cards rendered from a real CoinGecko snapshot captured 15 Dec 2026;
-the live app at https://radar.camillodantas.com shows current values,
-the regime engine, explained signals, position sizer and onchain pools.
+Real screenshots of the live app (desktop 1440px, mobile 390px), hosted on
+the product domain so they always show the shipped build. Live app:
+https://radar.camillodantas.com
 
 ## Team
 
@@ -117,7 +126,7 @@ advanced-mode Pages worker (`public/_worker.js`, same logic as
 fallback under rate limits, plan/source exposed in response headers.
 
 ## Command center (v8)
-Action queue, holdings stress test, universal CoinGecko search, API surface monitor — fifteen CoinGecko surfaces in one product.
+Action queue, holdings stress test, universal CoinGecko search, API surface monitor — seventeen CoinGecko surfaces in one product.
 
 ## v9 — Future desk
 Concentration HHI, weighted alpha vs SOL (7d), liquidity runway at 2% of daily volume, copyable attributed brief, and reference architecture for CoinGecko integrators. Market read: DexScreener/Birdeye own raw DEX tables, CoinGecko owns verified aggregated data; LongTail Radar is the decision layer — regime, sizing, exit, stress and accountability.

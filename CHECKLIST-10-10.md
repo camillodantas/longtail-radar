@@ -48,3 +48,10 @@
 - [x] Researched real CoinGecko API users: exchanges/wallets discovery+metadata (Coinbase/MetaMask/Phantom), engagement (Kraken), compliance/tax/treasury auditable pricing, AI agents anti-hallucination
 - [x] Implemented live, fail-silent: /coins/categories sector rotation (>$100M, noise-filtered), /derivatives/exchanges leverage weather (OI concentration), /global/decentralized_finance_defi DeFi dominance, /exchange_rates BRL lens (SOL in reais, USD/BRL)
 - [x] Showcase updated five → nine surfaces; JS syntax validated
+
+## v6 responsive + user complaints + CoinGecko sweep (~17:58 BRT)
+- [x] Hamburger menu ≤760px (aria-expanded/controls, Escape, outside-click, resize close); nav links no longer vanish on mobile
+- [x] Responsive QA screenshots 320/360/390/430 (docs/qa-mobile.png = 390); stats/signals/controls/tables contained, touch ≥48px, 16px inputs (no iOS zoom), landscape sticky off
+- [x] Real user complaints researched: DexScreener alert in pool-token terms removed (Play review 18 Nov 2026), clear-all-alerts missing, PnL panel requested — implemented SOL-pair + BRL alerts via /exchange_rates and one-click clear triggered/all
+- [x] CoinGecko sweep (site/API status/social): Solana Wallet Tracking announced 14/12 → read-only wallet tracker implemented (public RPC + CoinGecko SOL price, no connection/signature); Fear & Greed from /global; wallet PnL/megafilter/holders are Analyst-gated (401 keyless, verified) — activate with secret
+- [x] Deployed via wrangler (worker compiled, deployment 5d8549a6), production verified: burger/pair-terms/wallet/Fear&Greed present, /api/markets 200 JSON
